@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ana — Be My Valentine 💘</title>
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --ink:#f7f7fb;
+      --accent:#ff4d88;
+      --gold:#ffd166;
+      --tile:#2a3567;
+      --ground:#1a2348;
+      --shadow: rgba(0,0,0,.25);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--ink);
+      background: radial-gradient(1200px 600px at 50% 20%, #2c4aa5 0%, var(--bg1) 50%, #070a14 100%);
+      display:flex;
+      min-height:100vh;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+    .wrap{
+      width:min(980px, 100%);
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 14px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius:14px;
+      box-shadow: 0 10px 30px var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    header .left{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    header h1{
+      margin:0;
+      font-size:16px;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    header .sub{
+      opacity:.85;
+      font-size:12px;
+    }
+    .pillrow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      justify-content:flex-end;
+    }
+    .pill{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.14);
+      font-size:12px;
+      white-space:nowrap;
+      user-select:none;
+    }
+    .pill kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:11px;
+      padding:2px 6px;
+      border-radius:7px;
+      background: rgba(0,0,0,.25);
+      border: 1px solid rgba(255,255,255,.18);
+    }
+    .gamecard{
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius:16px;
+      box-shadow: 0 16px 40px var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    canvas{
+      width:100%;
+      height:auto;
+      display:block;
+      image-rendering: pixelated;
+      background: linear-gradient(180deg, rgba(28,53,138,.8) 0%, rgba(10,16,32,.9) 60%, rgba(5,7,14,1) 100%);
+    }
+    .overlay{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      pointer-events:none;
+    }
+    .panel{
+      width:min(720px, 100%);
+      pointer-events:auto;
+      background: rgba(10,14,28,.78);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius:18px;
+      padding:16px;
+      box-shadow: 0 22px 70px rgba(0,0,0,.45);
+      backdrop-filter: blur(10px);
+    }
+    .panel h2{
+      margin:0 0 6px 0;
+      font-size:22px;
+      letter-spacing:.2px;
+    }
+    .panel p{
+      margin:6px 0 12px 0;
+      opacity:.9;
+      line-height:1.45;
+      font-size:14px;
+    }
+    .row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:flex-start;
+    }
+    button{
+      cursor:pointer;
+      border:none;
+      border-radius:14px;
+      padding:10px 12px;
+      font-weight:800;
+      color:#0b1020;
+      background: linear-gradient(180deg, #ffd166 0%, #f7b733 100%);
+      box-shadow: 0 10px 20px rgba(0,0,0,.25);
+      transition: transform .08s ease, filter .12s ease;
+    }
+    button:hover{ filter: brightness(1.05); transform: translateY(-1px); }
+    button.secondary{
+      background: rgba(255,255,255,.10);
+      color: var(--ink);
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow:none;
+    }
+    button.pink{
+      background: linear-gradient(180deg, #ff6aa2 0%, #ff3d84 100%);
+      color: #100712;
+    }
+    .photoHelp{
+      margin-top:10px;
+      border-radius:14px;
+      padding:10px 12px;
+      background: rgba(255,255,255,.06);
+      border: 1px dashed rgba(255,255,255,.18);
+      font-size:12px;
+      opacity:.9;
+    }
+    .small{
+      font-size:12px;
+      opacity:.85;
+    }
+    code{ background: rgba(0,0,0,.22); padding:2px 6px; border-radius:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="left">
+        <h1>💘 Ana’s Valentine Quest</h1>
+        <div class="sub">A tiny 3-level platformer for 3 years together</div>
+      </div>
+      <div class="pillrow">
+        <div class="pill">Move: <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd></div>
+        <div class="pill">Jump: <kbd>↑</kbd> or <kbd>W</kbd> or <kbd>Space</kbd></div>
+        <div class="pill">Restart: <kbd>R</kbd></div>
+      </div>
+    </header>
+
+    <div class="gamecard">
+      <canvas id="c" width="960" height="540"></canvas>
+
+      <div id="overlay" class="overlay">
+        <div id="panel" class="panel">
+          <h2 id="title">Ready, love? 💞</h2>
+          <p id="desc">
+            Help the little hero collect hearts and reach the door in each level.
+            Each level represents one year of you &amp; Ana.
+          </p>
+          <div class="row" id="buttons">
+            <button id="startBtn" class="pink">Start Game</button>
+            <button id="howBtn" class="secondary">How to add photos</button>
+          </div>
+          <div id="photoHelp" class="photoHelp" style="display:none">
+            <b>Adding your photos:</b><br/>
+            Put your images in the same folder as this HTML file and name them like:
+            <br/><br/>
+            <b>Year 1:</b> <code>year1_1.jpg</code> <code>year1_2.jpg</code><br/>
+            <b>Year 2:</b> <code>year2_1.jpg</code> <code>year2_2.jpg</code><br/>
+            <b>Year 3:</b> <code>year3_1.jpg</code> <code>year3_2.jpg</code><br/>
+            <b>Final:</b> <code>final_photo.jpg</code><br/><br/>
+            Refresh the page after adding them ✅
+          </div>
+          <div class="small" style="margin-top:10px; opacity:.75">
+            Tip: If you want more frames per year, add more filenames in <code>PHOTO_URLS</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ===========================================
+ * CUSTOMIZE YOUR PHOTOS HERE 👇
+ * Put image files in the same folder as this HTML file.
+ * Then replace filenames if needed.
+ * ===========================================
+ */
+const PHOTO_URLS = [
+  // Level 1 (Year 1)
+  ["year1_1.jpg", "year1_2.jpg"],
+  // Level 2 (Year 2)
+  ["year2_1.jpg", "year2_2.jpg"],
+  // Level 3 (Year 3)
+  ["year3_1.jpg", "year3_2.jpg"],
+];
+
+// ✅ Final photo shown AFTER she clicks Yes / Sí
+const FINAL_PHOTO_URL = "final_photo.jpg";
+
+/**
+ * Optional: change the names/text
+ */
+const GF_NAME = "Ana";
+const YEARS_TOGETHER = 3;
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+const overlay = document.getElementById("overlay");
+const titleEl = document.getElementById("title");
+const descEl = document.getElementById("desc");
+const startBtn = document.getElementById("startBtn");
+const howBtn = document.getElementById("howBtn");
+const buttonsEl = document.getElementById("buttons");
+const photoHelpEl = document.getElementById("photoHelp");
+
+howBtn.addEventListener("click", () => {
+  photoHelpEl.style.display = (photoHelpEl.style.display === "none") ? "block" : "none";
+});
+
+let last = performance.now();
+let running = false;
+
+const keys = new Set();
+addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  if (["arrowleft","arrowright","arrowup"," ","a","d","w","r"].includes(k)) e.preventDefault();
+  keys.add(k);
+  if (k === "r") restartLevel();
+});
+addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+
+function isDown(...k) { return k.some(x => keys.has(x)); }
+
+// Simple physics
+const GRAV = 2000;
+const MOVE = 420;
+const JUMP = 820;
+
+function rect(x,y,w,h){ return {x,y,w,h}; }
+function intersects(a,b){
+  return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+}
+
+const hero = { x: 80, y: 80, w: 30, h: 38, vx: 0, vy: 0, onGround: false, face: 1 };
+const cam  = { x: 0, y: 0 };
+
+let levelIndex = 0;
+let level = null;
+let collected = 0;
+
+const images = new Map();
+function loadImage(url){
+  if (images.has(url)) return images.get(url);
+  const img = new Image();
+  img.src = url;
+  images.set(url, img);
+  return img;
+}
+
+function clamp(v,a,b){ return Math.max(a, Math.min(b,v)); }
+
+function makeLevel(idx){
+  const baseY = 420;
+  const solids = [];
+  const hearts = [];
+  const frames = [];
+  const width = 2400;
+
+  // Ground
+  solids.push(rect(0, baseY, width, 160));
+
+  // Platforms + hearts + frames per level
+  if (idx === 0){
+    solids.push(rect(240, 340, 220, 30));
+    solids.push(rect(560, 300, 200, 30));
+    solids.push(rect(860, 260, 220, 30));
+    solids.push(rect(1220, 320, 220, 30));
+    solids.push(rect(1520, 280, 220, 30));
+    solids.push(rect(1820, 340, 260, 30));
+
+    hearts.push({x: 300, y: 290, r: 14, got:false});
+    hearts.push({x: 620, y: 250, r: 14, got:false});
+    hearts.push({x: 930, y: 210, r: 14, got:false});
+    hearts.push({x: 1580, y: 230, r: 14, got:false});
+
+    frames.push({x: 500, y: 355, w: 140, h: 95, src: PHOTO_URLS[0][0]});
+    frames.push({x: 1180, y: 335, w: 140, h: 95, src: PHOTO_URLS[0][1]});
+  }
+
+  if (idx === 1){
+    solids.push(rect(260, 360, 180, 30));
+    solids.push(rect(520, 300, 220, 30));
+    solids.push(rect(820, 240, 240, 30));
+    solids.push(rect(1150, 300, 180, 30));
+    solids.push(rect(1410, 340, 240, 30));
+    solids.push(rect(1760, 280, 240, 30));
+    solids.push(rect(2050, 220, 220, 30));
+
+    hearts.push({x: 310, y: 310, r: 14, got:false});
+    hearts.push({x: 600, y: 250, r: 14, got:false});
+    hearts.push({x: 900, y: 190, r: 14, got:false});
+    hearts.push({x: 1830, y: 230, r: 14, got:false});
+    hearts.push({x: 2120, y: 170, r: 14, got:false});
+
+    frames.push({x: 760, y: 270, w: 150, h: 100, src: PHOTO_URLS[1][0]});
+    frames.push({x: 1680, y: 310, w: 150, h: 100, src: PHOTO_URLS[1][1]});
+  }
+
+  if (idx === 2){
+    solids.push(rect(240, 350, 220, 30));
+    solids.push(rect(520, 285, 240, 30));
+    solids.push(rect(860, 220, 260, 30));
+    solids.push(rect(1220, 285, 240, 30));
+    solids.push(rect(1560, 350, 220, 30));
+    solids.push(rect(1860, 300, 240, 30));
+    solids.push(rect(2140, 240, 220, 30));
+
+    hearts.push({x: 300, y: 300, r: 14, got:false});
+    hearts.push({x: 600, y: 235, r: 14, got:false});
+    hearts.push({x: 960, y: 170, r: 14, got:false});
+    hearts.push({x: 1280, y: 235, r: 14, got:false});
+    hearts.push({x: 1920, y: 250, r: 14, got:false});
+    hearts.push({x: 2200, y: 190, r: 14, got:false});
+
+    frames.push({x: 480, y: 305, w: 160, h: 110, src: PHOTO_URLS[2][0]});
+    frames.push({x: 1500, y: 305, w: 160, h: 110, src: PHOTO_URLS[2][1]});
+  }
+
+  const door = { x: width - 120, y: baseY - 92, w: 52, h: 92 };
+  return { idx, width, baseY, solids, hearts, frames, door };
+}
+
+function showOverlay(kind){
+  overlay.style.display = "flex";
+
+  if (kind === "start"){
+    titleEl.textContent = `Ready, ${GF_NAME}? 💞`;
+    descEl.innerHTML = `3 levels = ${YEARS_TOGETHER} years together. Collect hearts, enjoy the memories, reach the door.`;
+    buttonsEl.innerHTML = `
+      <button id="startBtn2" class="pink">Start Game</button>
+      <button id="howBtn2" class="secondary">How to add photos</button>
+    `;
+    document.getElementById("startBtn2").onclick = () => { overlay.style.display="none"; running = true; };
+    document.getElementById("howBtn2").onclick = () => {
+      photoHelpEl.style.display = (photoHelpEl.style.display === "none") ? "block" : "none";
+    };
+    return;
+  }
+
+  if (kind === "level"){
+    titleEl.textContent = `Year ${levelIndex+1} complete 💘`;
+    descEl.innerHTML = `You collected <b>${collected}</b> hearts. Ready for the next year?`;
+    buttonsEl.innerHTML = `
+      <button id="nextBtn" class="pink">Next Level</button>
+      <button id="reBtn" class="secondary">Replay</button>
+    `;
+    document.getElementById("nextBtn").onclick = () => { overlay.style.display="none"; nextLevel(); };
+    document.getElementById("reBtn").onclick = () => { overlay.style.display="none"; restartLevel(); };
+    return;
+  }
+
+  if (kind === "final"){
+    titleEl.textContent = `${GF_NAME}, will you be my Valentine? 💘`;
+    descEl.innerHTML = `Three years down… forever to go.`;
+    buttonsEl.innerHTML = `
+      <button id="yesBtn" class="pink">Yes</button>
+      <button id="siBtn">Sí</button>
+    `;
+    document.getElementById("yesBtn").onclick = () => showFinalLoveScreen("YES!");
+    document.getElementById("siBtn").onclick  = () => showFinalLoveScreen("¡SÍ!");
+    return;
+  }
+}
+
+function resetHero(){
+  hero.x = 80; hero.y = 80;
+  hero.vx = 0; hero.vy = 0;
+  hero.onGround = false;
+  hero.face = 1;
+  cam.x = 0; cam.y = 0;
+}
+
+function start(){
+  levelIndex = 0;
+  collected = 0;
+  level = makeLevel(levelIndex);
+  resetHero();
+  showOverlay("start");
+}
+
+function restartLevel(){
+  collected = 0;
+  level = makeLevel(levelIndex);
+  resetHero();
+  running = true;
+  overlay.style.display = "none";
+}
+
+function nextLevel(){
+  levelIndex++;
+  if (levelIndex >= 3){
+    showOverlay("final");
+    return;
+  }
+  collected = 0;
+  level = makeLevel(levelIndex);
+  resetHero();
+  running = true;
+}
+
+function worldToScreen(x,y){
+  return { x: Math.round(x - cam.x), y: Math.round(y - cam.y) };
+}
+
+function physics(dt){
+  const left = isDown("arrowleft","a");
+  const right = isDown("arrowright","d");
+  const jump = isDown("arrowup","w"," ");
+
+  let ax = 0;
+  if (left) ax -= MOVE;
+  if (right) ax += MOVE;
+
+  hero.vx = ax;
+  if (ax !== 0) hero.face = Math.sign(ax);
+
+  if (jump && hero.onGround){
+    hero.vy = -JUMP;
+    hero.onGround = false;
+  }
+
+  hero.vy += GRAV * dt;
+
+  hero.x += hero.vx * dt;
+  collideX();
+
+  hero.y += hero.vy * dt;
+  hero.onGround = false;
+  collideY();
+
+  if (hero.y > level.baseY + 300) restartLevel();
+
+  cam.x = clamp(hero.x - canvas.width*0.35, 0, level.width - canvas.width);
+}
+
+function collideX(){
+  const hb = rect(hero.x, hero.y, hero.w, hero.h);
+  for (const s of level.solids){
+    if (intersects(hb, s)){
+      if (hero.vx > 0) hero.x = s.x - hero.w - 0.01;
+      else if (hero.vx < 0) hero.x = s.x + s.w + 0.01;
+      hb.x = hero.x;
+    }
+  }
+}
+
+function collideY(){
+  const hb = rect(hero.x, hero.y, hero.w, hero.h);
+  for (const s of level.solids){
+    if (intersects(hb, s)){
+      if (hero.vy > 0){
+        hero.y = s.y - hero.h - 0.01;
+        hero.vy = 0;
+        hero.onGround = true;
+      } else if (hero.vy < 0){
+        hero.y = s.y + s.h + 0.01;
+        hero.vy = 0;
+      }
+      hb.y = hero.y;
+    }
+  }
+}
+
+function drawHeart(x,y,r){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.fillStyle = "rgba(255,77,136,0.98)";
+  ctx.beginPath();
+  ctx.moveTo(0, r/2);
+  ctx.bezierCurveTo(0, -r/2, -r, -r/2, -r, r/4);
+  ctx.bezierCurveTo(-r, r, 0, r*1.2, 0, r*1.6);
+  ctx.bezierCurveTo(0, r*1.2, r, r, r, r/4);
+  ctx.bezierCurveTo(r, -r/2, 0, -r/2, 0, r/2);
+  ctx.closePath();
+  ctx.shadowColor = "rgba(0,0,0,0.25)";
+  ctx.shadowBlur = 12;
+  ctx.fill();
+  ctx.restore();
+}
+
+function roundRect(x,y,w,h,r){
+  const rr = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+rr, y);
+  ctx.arcTo(x+w, y, x+w, y+h, rr);
+  ctx.arcTo(x+w, y+h, x, y+h, rr);
+  ctx.arcTo(x, y+h, x, y, rr);
+  ctx.arcTo(x, y, x+w, y, rr);
+  ctx.closePath();
+}
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // Stars
+  ctx.save();
+  ctx.globalAlpha = 0.9;
+  for (let i=0;i<80;i++){
+    const x = (i*233 % 1000) - (cam.x*0.2 % 1000);
+    const y = (i*97 % 360) + 30;
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.fillRect((x+1000)%1000, y, 2, 2);
+  }
+  ctx.restore();
+
+  // HUD
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  ctx.fillRect(0,0,canvas.width,42);
+  ctx.font = "800 16px system-ui";
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.fillText(`Year ${levelIndex+1} / 3 — Hearts: ${collected}`, 14, 26);
+  ctx.font = "700 12px system-ui";
+  ctx.fillStyle = "rgba(255,255,255,0.72)";
+  ctx.fillText(`For ${GF_NAME} 💘`, canvas.width-110, 26);
+  ctx.restore();
+
+  // Platforms
+  for (const s of level.solids){
+    const p = worldToScreen(s.x, s.y);
+    ctx.fillStyle = (s.y >= level.baseY) ? "rgba(26,35,72,1)" : "rgba(42,53,103,0.95)";
+    ctx.fillRect(p.x, p.y, s.w, s.h);
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.fillRect(p.x, p.y, s.w, 4);
+  }
+
+  // Photo frames
+  for (const f of level.frames){
+    const p = worldToScreen(f.x, f.y);
+    ctx.save();
+
+    ctx.fillStyle = "rgba(255,209,102,0.9)";
+    roundRect(p.x-6, p.y-6, f.w+12, f.h+12, 12);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(10,14,28,0.9)";
+    roundRect(p.x-2, p.y-2, f.w+4, f.h+4, 10);
+    ctx.fill();
+
+    const img = loadImage(f.src);
+    if (img.complete && img.naturalWidth > 0){
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const scale = Math.max(f.w/iw, f.h/ih);
+      const sw = f.w/scale, sh = f.h/scale;
+      const sx = (iw - sw)/2, sy = (ih - sh)/2;
+      ctx.drawImage(img, sx, sy, sw, sh, p.x, p.y, f.w, f.h);
+    } else {
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.fillRect(p.x, p.y, f.w, f.h);
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.font = "800 12px system-ui";
+      ctx.fillText("Add your photo:", p.x+10, p.y+30);
+      ctx.font = "700 11px system-ui";
+      ctx.fillStyle = "rgba(255,255,255,0.6)";
+      ctx.fillText(f.src, p.x+10, p.y+50);
+    }
+
+    ctx.font = "800 11px system-ui";
+    ctx.fillStyle = "rgba(255,77,136,0.95)";
+    ctx.fillText("memory 💗", p.x+10, p.y+f.h-10);
+
+    ctx.restore();
+  }
+
+  // Hearts
+  for (const h of level.hearts){
+    if (h.got) continue;
+    const p = worldToScreen(h.x, h.y);
+    drawHeart(p.x, p.y, h.r);
+  }
+
+  // Door
+  const d = level.door;
+  const dp = worldToScreen(d.x, d.y);
+  ctx.save();
+  ctx.fillStyle = "rgba(255,209,102,0.95)";
+  roundRect(dp.x, dp.y, d.w, d.h, 10); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  roundRect(dp.x+6, dp.y+8, d.w-12, d.h-16, 8); ctx.fill();
+  ctx.fillStyle = "rgba(255,77,136,0.95)";
+  ctx.beginPath();
+  ctx.arc(dp.x + d.w - 14, dp.y + d.h/2, 5, 0, Math.PI*2);
+  ctx.fill();
+  ctx.font = "800 12px system-ui";
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.fillText("EXIT", dp.x+10, dp.y+22);
+  ctx.restore();
+
+  // Hero
+  const hp = worldToScreen(hero.x, hero.y);
+  ctx.save();
+  ctx.fillStyle = "rgba(255,77,136,0.95)";
+  roundRect(hp.x, hp.y, hero.w, hero.h, 10); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  ctx.fillRect(hp.x + (hero.face>0? 18:8), hp.y+12, 6, 6);
+  ctx.fillRect(hp.x + (hero.face>0? 24:14), hp.y+12, 6, 6);
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  ctx.fillRect(hp.x+4, hp.y+hero.h-6, hero.w-8, 4);
+  ctx.restore();
+}
+
+function checkPickupsAndExit(){
+  const hb = rect(hero.x, hero.y, hero.w, hero.h);
+
+  for (const h of level.hearts){
+    if (h.got) continue;
+    const hr = rect(h.x - h.r, h.y - h.r, h.r*2, h.r*2);
+    if (intersects(hb, hr)){
+      h.got = true;
+      collected++;
+    }
+  }
+
+  if (intersects(hb, level.door)){
+    running = false;
+    if (levelIndex === 2) showOverlay("final");
+    else showOverlay("level");
+  }
+}
+
+/**
+ * ✅ FINAL LOVE SCREEN
+ * Runs AFTER she clicks Yes or Sí.
+ * Shows ONE photo, “I love you forever A+R”, hearts, confetti.
+ */
+function showFinalLoveScreen(choiceText){
+  running = false;
+  overlay.style.display = "none";
+
+  const img = loadImage(FINAL_PHOTO_URL);
+
+  const pieces = Array.from({length: 260}, () => ({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height - canvas.height,
+    vx: (Math.random()*2-1)*220,
+    vy: 260 + Math.random()*520,
+    r: 2 + Math.random()*5,
+    a: Math.random()*Math.PI*2,
+    spin: (Math.random()*2-1)*0.22
+  }));
+
+  const t0 = performance.now();
+
+  function frame(){
+    const t = (performance.now() - t0) / 1000;
+
+    // background image cover-fit
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,1)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    if (img.complete && img.naturalWidth > 0){
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const scale = Math.max(canvas.width/iw, canvas.height/ih);
+      const sw = canvas.width/scale, sh = canvas.height/scale;
+      const sx = (iw - sw)/2, sy = (ih - sh)/2;
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+    } else {
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.font = "800 20px system-ui";
+      ctx.fillText("Add your final photo file:", 26, 44);
+      ctx.font = "700 16px system-ui";
+      ctx.fillText(FINAL_PHOTO_URL, 26, 72);
+    }
+    ctx.restore();
+
+    // confetti
+    ctx.save();
+    for (const p of pieces){
+      p.x += p.vx * 0.016;
+      p.y += p.vy * 0.016;
+      p.a += p.spin;
+
+      if (p.x < -20) p.x = canvas.width + 20;
+      if (p.x > canvas.width + 20) p.x = -20;
+
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.a);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.fillRect(-p.r, -p.r, p.r*2, p.r*2);
+      ctx.setTransform(1,0,0,1,0,0);
+    }
+    ctx.restore();
+
+    // text
+    const centerY = canvas.height * 0.52;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 18;
+
+    ctx.font = "900 44px system-ui";
+    ctx.fillStyle = "rgba(255,77,136,0.98)";
+    const msg = "I love you forever A+R";
+    const mw = ctx.measureText(msg).width;
+    ctx.fillText(msg, (canvas.width-mw)/2, centerY);
+
+    ctx.font = "900 34px system-ui";
+    ctx.fillStyle = "rgba(255,209,102,0.98)";
+    const hearts = "💖 💘 💝 💖";
+    const hw = ctx.measureText(hearts).width;
+    ctx.fillText(hearts, (canvas.width-hw)/2, centerY + 46);
+
+    ctx.font = "800 18px system-ui";
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    const sub = `She said: ${choiceText} 🥹`;
+    const sw2 = ctx.measureText(sub).width;
+    ctx.fillText(sub, (canvas.width-sw2)/2, centerY + 82);
+    ctx.restore();
+
+    // animate ~7 seconds then stop on the last frame
+    if (t < 7) requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function loop(now){
+  const dt = Math.min(0.033, (now - last)/1000);
+  last = now;
+
+  if (running){
+    physics(dt);
+    checkPickupsAndExit();
+  }
+  draw();
+
+  requestAnimationFrame(loop);
+}
+
+startBtn.addEventListener("click", () => {
+  overlay.style.display = "none";
+  running = true;
+});
+
+start();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
